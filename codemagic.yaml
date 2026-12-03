@@ -1,0 +1,56 @@
+# iOS derlemesi: Codemagic bulut Mac'inde derler, imzalar ve TestFlight'a yükler.
+# Windows'ta iOS derlenemediği için iPhone sürümü buradan çıkar.
+#
+# Codemagic'te bir kez yapılacak ayarlar:
+#   1. Teams > Integrations > Developer Portal: App Store Connect API anahtarını
+#      "CasperASC" adıyla ekle (App Store Connect > Users and Access > Integrations > Keys,
+#      rol: App Manager).
+#   2. Uygulama > Environment variables: "supabase" grubunda
+#        SUPABASE_URL, SUPABASE_ANON_KEY  (gizli olarak işaretle)
+#      Service role anahtarı buraya ASLA eklenmez.
+#   3. Derlemeyi elle başlat (Start new build > ios-testflight).
+#
+# Sürüm numarası = Codemagic derleme numarası (Apple her yüklemede daha büyüğünü ister).
+
+workflows:
+  ios-testflight:
+    name: iOS TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: CasperASC
+    environment:
+      flutter: 3.47.9
+      xcode: latest
+      cocoapods: default
+      groups:
+        - supabase
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.caspertraining.studio
+    scripts:
+      - name: Ortam dosyası
+        script: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "SUPABASE_URL ve SUPABASE_ANON_KEY tanımlı değil (supabase grubu)."
+            exit 1
+          fi
+          mkdir -p env
+          jq -n --arg url "$SUPABASE_URL" --arg key "$SUPABASE_ANON_KEY" \
+            '{SUPABASE_URL: $url, SUPABASE_ANON_KEY: $key, APP_ENV: "prod"}' > env/ci.json
+      - name: Paketler
+        script: flutter pub get
+      - name: İmzalama profilleri
+        script: xcode-project use-profiles
+      - name: IPA derle
+        script: |
+          flutter build ipa --release \
+            --build-number=$BUILD_NUMBER \
+            --export-options-plist=/Users/builder/export_options.plist \
+            --dart-define-from-file=env/ci.json
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

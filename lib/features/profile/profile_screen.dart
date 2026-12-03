@@ -235,7 +235,8 @@ class _DeletionSectionState extends ConsumerState<_DeletionSection> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Talebiniz stüdyo yöneticisine iletilir. Onaylandığında kişisel '
+                'Talebiniz stüdyo yöneticisine iletilir ve en geç 7 gün içinde '
+                'sonuçlandırılır. Onaylandığında kişisel '
                 'verileriniz KVKK kapsamında silinir veya anonimleştirilir. '
                 'Mali ve yasal olarak saklanması gereken kayıtlar muhafaza edilebilir.',
               ),
@@ -293,7 +294,8 @@ class _DeletionSectionState extends ConsumerState<_DeletionSection> {
         Text('Hesabımı sil', style: t.textTheme.titleMedium),
         const SizedBox(height: 8),
         const Text(
-          'Silme talebiniz stüdyo yöneticisine iletilir. Kişisel verileriniz '
+          'Silme talebiniz stüdyo yöneticisine iletilir ve en geç 7 gün içinde '
+          'sonuçlandırılır. Kişisel verileriniz '
           'KVKK kapsamında silinir veya anonimleştirilir; mali ve yasal '
           'kayıtlar gerektiği süre boyunca saklanabilir.',
         ),
