@@ -3,6 +3,8 @@
 // Uygulamanın gerçek ekranları sahte (demo) veriyle, gerçek yazı tipleriyle çizilir.
 // Çalıştırma (proje kökünden):  flutter test tool/store_shots
 // Çıktı: store/play/*.png
+// App Store (6,9" iPhone, 1320x2868):  STORE=ios flutter test tool/store_shots
+//   Çıktı: store/ios/*.png (tanıtım görseli ve simge iOS'ta üretilmez)
 //
 // CI'da çalışmaz (test/ klasörü dışında).
 
@@ -53,7 +55,11 @@ import '../../test/referrals/referrals_test.dart' show FakeReferralRepository;
 import '../../test/trainer/fake_trainer_repo.dart';
 import '../../test/workouts/fake_workout_repo.dart';
 
-final _out = Directory('store/play');
+final _ios = Platform.environment['STORE'] == 'ios';
+final _out = Directory(_ios ? 'store/ios' : 'store/play');
+// Telefon mantıksal boyutu x3: Play 1080x2340, App Store 1320x2868
+const _phonePlay = Size(360, 780);
+const _phoneIos = Size(440, 956);
 final _now = DateTime.now();
 DateTime _day(int plus, int h, [int m = 0]) =>
     DateTime(_now.year, _now.month, _now.day + plus, h, m);
@@ -429,12 +435,13 @@ Future<void> _shot(
   WidgetTester tester,
   String name,
   Widget home, {
-  Size logical = const Size(360, 780),
+  Size? logical,
   double ratio = 3,
   ThemeMode mode = ThemeMode.light,
   Future<void> Function()? before,
 }) async {
-  tester.view.physicalSize = logical * ratio;
+  final size = logical ?? (_ios ? _phoneIos : _phonePlay);
+  tester.view.physicalSize = size * ratio;
   tester.view.devicePixelRatio = ratio;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(_app(home, mode: mode));
@@ -777,7 +784,7 @@ void main() {
       ratio: 1,
       mode: ThemeMode.dark,
     );
-  });
+ }, skip: _ios);
 
   testWidgets('07 egitmen ana sayfa', (t) async {
     await _shot(t, '07_egitmen_ana_sayfa', _trainerShell());
@@ -851,5 +858,5 @@ void main() {
       logical: const Size(512, 512),
       ratio: 1,
     );
-  });
+ }, skip: _ios);
 }
